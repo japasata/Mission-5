@@ -13,11 +13,11 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--wall);color:var(--ink);font:19px/1.8 Tajawal,Tahoma,sans-serif}
 h1,h2{font-family:'Aref Ruqaa',serif;line-height:1.5;margin:0}
-h1{font-size:clamp(36px,6vw,60px);text-align:center;color:var(--ruby);padding-top:8px}
+h1{font-size:clamp(44px,7vw,72px);text-align:center;color:var(--ruby);padding-top:8px}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) h1{color:var(--amber)}}
 :root[data-theme=dark] h1{color:var(--amber)}
 main{max-width:1100px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:760px){body{font-size:15px}h1{font-size:20px;padding:2px 0;line-height:1.3}.top{margin:2px 6px;gap:6px}.top button,select{padding:2px 10px;font-size:14px}
+@media(max-width:760px){body{font-size:15px}h1{font-size:28px;padding:2px 0;line-height:1.3}.top{margin:2px 6px;gap:6px}.top button,select{padding:2px 10px;font-size:14px}
 main{display:block;padding:0 8px 28px}
 aside{position:sticky;top:0;z-index:20;background:var(--wall);padding:4px 0 6px;border-bottom:3px solid var(--lead)}
 #win{display:flex;justify-content:center}#win svg{height:42vh;width:calc(42vh*.6);height:42dvh;width:calc(42dvh*.6);max-width:100%;margin:0}
@@ -62,6 +62,13 @@ button.extra{border-style:dashed;margin-inline-start:14px}
 .gift.just .lid{animation:lid .6s ease-out}@keyframes lid{from{transform:none}40%{transform:translateY(-34px)}}
 .gift.just .item{animation:rise .7s .35s ease-out backwards}@keyframes rise{from{transform:translateY(55px) scale(.3);opacity:0}}
 .verse{text-align:center}.verse p{margin:4px 0}.verse blockquote{margin:6px 0;padding:8px 10px;border-block:3px solid var(--amber);font-weight:700}
+#intro{width:min(92vw,460px);max-height:90vh;max-height:90dvh;overflow:auto;text-align:center;color:var(--ink);background:var(--glass);border:6px solid var(--lead);border-radius:120px 120px 12px 12px;padding:40px 20px 22px;box-shadow:inset 0 0 0 6px var(--amber)}
+#intro::backdrop{background:#0a0614cc}
+#intro h2{font-size:clamp(38px,11vw,58px);color:var(--ruby)}
+#intro p{margin:6px 0}#intro .m{font-size:24px;font-weight:700}#intro .bp{font-size:30px;font-weight:700;letter-spacing:3px}#intro .jp{font-size:18px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #intro h2{color:var(--amber)}}
+:root[data-theme=dark] #intro h2{color:var(--amber)}
+.pane button.next{background:var(--sea);color:#fff;font-size:18px;padding:8px 22px}
 #print{display:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}.draw{stroke-dashoffset:0}.up,.fade{opacity:1!important}}
 @media(max-width:760px){
@@ -70,12 +77,20 @@ button.extra{border-style:dashed;margin-inline-start:14px}
 .pane h2{font-size:16px}.pane p{margin-block:2px}.pane .row{margin-block:3px;gap:5px}
 .pane button{font-size:12px;line-height:1.4;padding:3px 8px}}
 @media(max-width:760px){
-body:has([data-tab="1"].on) #win svg,body:has([data-tab="2"].on) #win svg,body:has([data-tab="3"].on) #win svg{height:18vh;width:calc(18vh*.6);height:18dvh;width:calc(18dvh*.6)}
+body[data-t]:not([data-t="0"]) #win svg{height:18vh;width:calc(18vh*.6);height:18dvh;width:calc(18dvh*.6)}
 .pane svg{height:38vh;width:calc(38vh*.84);height:38dvh;width:calc(38dvh*.84)}}
-@media print{body{background:#fff;color:#000}main,h1,.top{display:none}#print{display:grid;grid-template-columns:1fr 1fr;gap:5mm}#print>div{border:2px dashed #555;padding:4mm;text-align:center;break-inside:avoid}#print>svg{grid-column:1/-1;height:230mm}}
+@media print{body{background:#fff;color:#000}main,h1,.top,#intro{display:none}#print{display:grid;grid-template-columns:1fr 1fr;gap:5mm}#print>div{border:2px dashed #555;padding:4mm;text-align:center;break-inside:avoid}#print>svg{grid-column:1/-1;height:230mm}}
 </style>
 </head>
 <body>
+<dialog id="intro" aria-labelledby="it">
+<h2 id="it">ملف القضية: المولود</h2>
+<p class="m" dir="ltr">Mission 5</p>
+<p class="bp" dir="ltr">BE PERFECT</p>
+<p class="jp" dir="ltr">Jan Pierre</p>
+<p>إنتو النهارده محققين! صاحب العالم جه العالم، وناس كتير ما عرفتوش. حلّوا ٣ قضايا: وصّلوا النبوات لحد النجمة، وافتحوا علب النعمة والبركات، وجاوبوا أسئلة كيهك. واللمبة بتسأل: مين يقدر يرجّع النور؟</p>
+<button autofocus onclick="this.closest('dialog').close()">ابدأ التحقيق</button>
+</dialog>
 <h1>ملف القضية: المولود</h1>
 <div class="row top" id="nav"></div>
 <main>
@@ -143,6 +158,7 @@ let info='<p class="row">اختاروا علبة وافتحوها.</p>';
 if(box>=0){const g=G[box];info=`<h2 class="row">${g[0]}</h2>`+(shown.has(box)?`<div class="verse"><p>البركة: <b>${g[1]}</b></p><p>اقروا الآية:</p><blockquote>«${V[box]}»</blockquote><p><b>${g[2]}</b></p></div>`:`<p class="row">خمّنوا: دي بتفكرنا بأنهي بركة؟</p><div class="row"><button data-gr="${box}">اكشفوا البركة</button></div>`)}
 if(shown.size===G.length)info+=hard?`<p class="row"><b>ليه ربنا ما سامحش آدم بكلمة وخلاص؟</b></p>`+(why?'<p class="row">المشكلة مش ذنب بس، دي طبيعة دخلها الموت والفساد ومحتاجة الحياة نفسها تتحد بيها، وكمان عدل ربنا ورحمته اتقابلوا في المسيح.</p>':'<div class="row"><button id="why">الإجابة المختصرة</button></div>'):'<p class="row"><b>أنهي هدية فيهم فرّحتك أكتر؟ ليه؟</b></p>';
 return `<h2 class="row">النعمة والبركات</h2><div class="shelf">${boxes}</div>${info}`}
+function next(){const n=tab===0&&done===7?[3,'القضية التانية ←']:tab===3&&shown.size===G.length?[2,'القضية التالتة ←']:tab===2&&kk.size===(hard?MC:TF).length?[1,'💡 يلا على اللمبة']:null;return n?`<div class="row"><button class="next" data-tab="${n[0]}">${n[1]}</button></div>`:''}
 function view(){
 if(tab===3)return gifts();
 if(tab===0){if(done===7)return '<h2 class="row">السلسلة وصلت للنجمة</h2><p class="row">كل النبوات اتحققت في المسيح.</p>';
@@ -152,13 +168,13 @@ return h+`<p class="row">الإنجيل بيقول: <b>${p[3]}</b><br>${p[4]}</p
 if(tab===1){const after=hard?'هاتوا ٣ بركات للتجسد، ولكل واحدة آية.':'قولوا بركتين أخدناهم من التجسد.';
 return `<h2 class="row">مين يقدر يرجّع النور؟</h2>${lampSVG(lit,tried)}<p class="row"><b>${lit?'بالله: نور ✨':'من غير الله: ضلمة 🌑'}</b></p>`+(lit?`<p class="row">الخالق بنفسه جه يجدد خليقته.<br><b>${after}</b></p>`:hard?`<p class="row">جرّبوا الناس دول الأول:</p>${btns(ppl.map((q,i)=>[i,q[0]]),'data-sw')}<p class="row">وبعدين اختاروا كل صفات الفادي، من غير ولا واحدة غلط.</p><div class="row">${traits.map(t=>`<button data-tr="${t}" class="${sel.has(t)?'on':''}" aria-pressed="${sel.has(t)}">${t}</button>`).join('')}</div><div class="row"><button id="wire">وصّل التيار</button></div>`:btns(mix([...ppl.map((q,i)=>[i,q[0]]),[7,'الله الكلمة المتجسد']],3),'data-sw'))}
 return '<h2 class="row">كيهك</h2>'+(hard?MC:TF).map((q,i)=>`<p class="row"><b>${q[0]}</b></p>`+(kk.has(i)?`<p class="row">✔ ${hard?q[1][0]:q[1]?'صح':'غلط'}</p>`:btns(hard?mix(q[1].map((t,j)=>[i+':'+j,t]),i+1):[[i+':1','صح'],[i+':0','غلط']],'data-k'))).join('')}
-function draw(){$('#nav').innerHTML=[[0,'القضية ١: النبوات'],[3,'القضية ٢: النعمة والبركات'],[2,'القضية ٣: كيهك والطقس'],[1,'💡 اللمبة']].map(([i,n])=>`<button data-tab="${i}" class="${i===tab?'on':''}${i===1?' extra':''}">${n}</button>`).join('')+`<select id="lvl" aria-label="المرحلة"><option value="0"${hard?'':' selected'}>إعدادي</option><option value="1"${hard?' selected':''}>ثانوي</option></select>`;
-$('#win').innerHTML=win(done,done===7||force);fresh=[];$('#count').textContent=`النبوات المتوصلة: ${ar(done)} من ${ar(7)}`;$('#stage').innerHTML=view();$('#msg').textContent=''}
+function draw(){document.body.dataset.t=tab;$('#nav').innerHTML=`<select id="case" aria-label="القضية">${tab===1?'<option value="1" selected hidden>اختاروا قضية</option>':''}${[[0,'القضية ١: النبوات'],[3,'القضية ٢: النعمة والبركات'],[2,'القضية ٣: كيهك والطقس']].map(([i,n])=>`<option value="${i}"${i===tab?' selected':''}>${n}</option>`).join('')}</select><button data-tab="1" class="extra${tab===1?' on':''}">💡 اللمبة</button>`+`<select id="lvl" aria-label="المرحلة"><option value="0"${hard?'':' selected'}>إعدادي</option><option value="1"${hard?' selected':''}>ثانوي</option></select>`;
+$('#win').innerHTML=win(done,done===7||force);fresh=[];$('#count').textContent=`النبوات المتوصلة: ${ar(done)} من ${ar(7)}`;$('#stage').innerHTML=view()+next();$('#msg').textContent=''}
 const miss=(b,t)=>{b.classList.add('no');$('#msg').textContent=t;ding(160)};
 document.addEventListener('click',e=>{const sk=e.target.closest('[data-sock]');if(sk&&tab===1&&!lit){const i=+sk.dataset.sock;if(i<7){tried=i;draw();$('#msg').textContent=ppl[i][1];ding(160)}else if(!hard){lit=true;tried=7;ding(880);draw()}else $('#msg').textContent='اختاروا صفات الفادي الأول وبعدين وصّلوا التيار.';return}
 if(e.target.closest('[data-node]')){tab=0;draw();return}
 const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=P[seq[done]];
-if(d.gb){box=+d.gb;just=opened.has(box)?-1:box;if(just>=0)ding(520+box*90);opened.add(box)}else if(d.gr){shown.add(+d.gr);ding(880)}else if(b.id==='why')why=true;else if(d.tab)tab=+d.tab;else if(d.lvl){hard=d.lvl==='1';reset()}else if(b.id==='reset')reset();else if(b.id==='shine'){fresh=[];for(let i=done;i<7;i++)fresh.push(i);done=7;half=false;setTimeout(()=>ding(1047),(fresh.length-1)*900+1600)}
+if(d.gb){box=+d.gb;just=opened.has(box)?-1:box;if(just>=0)ding(520+box*90);opened.add(box)}else if(d.gr){shown.add(+d.gr);ding(880)}else if(b.id==='why')why=true;else if(d.tab){tab=+d.tab;scrollTo(0,0)}else if(d.lvl){hard=d.lvl==='1';reset()}else if(b.id==='reset')reset();else if(b.id==='shine'){fresh=[];for(let i=done;i<7;i++)fresh.push(i);done=7;half=false;setTimeout(()=>ding(1047),(fresh.length-1)*900+1600)}
 else if(d.op){if(d.op!==p[0])return miss(b,'مش النبوة دي.');fresh=[done];done++;ding(660+done*60);if(done===7)setTimeout(()=>ding(1047),1600)}
 else if(d.nt){if(d.nt!==p[3]){if(hard){half=false;draw();$('#msg').textContent='غلط، ارجعوا للسفر من تاني.';ding(160);return}return miss(b,'دوّروا تاني.')}fresh=[done];done++;half=false;ding(660+done*60);if(done===7)setTimeout(()=>ding(1047),1600)}
 else if(d.sw){if(+d.sw!==7){tried=+d.sw;draw();$('#msg').textContent=ppl[d.sw][1];ding(160);return}lit=true;tried=7;ding(880)}
@@ -166,10 +182,10 @@ else if(d.tr){sel.has(d.tr)?sel.delete(d.tr):sel.add(d.tr)}
 else if(b.id==='wire'){if(sel.size!==good.length||!good.every(t=>sel.has(t)))return miss(b,'لسه ضلمة. فيه صفة ناقصة أو زيادة.');lit=true;tried=7;ding(880)}
 else if(d.k){const [i,j]=d.k.split(':').map(Number);if(hard?j!==0:j!==TF[i][1])return miss(b,'فكّروا تاني.');kk.add(i);ding(700)}
 draw();just=-1});
-document.addEventListener('change',e=>{if(e.target.id==='lvl'){hard=e.target.value==='1';reset();draw()}});
+document.addEventListener('change',e=>{if(e.target.id==='case'){tab=+e.target.value;draw();return}if(e.target.id==='lvl'){hard=e.target.value==='1';reset();draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-node]')){tab=0;draw()}});
 $('#print').innerHTML=win(7,true)+seq.map(i=>`<div><b>قبل</b><br>${P[i][0]}<br>${P[i][1]} ${P[i][2]}</div><div><b>اتحقق</b><br>${P[i][3]}</div>`).join('')+seq.map(i=>`<div><b>ثانوي: ${P[i][3]}</b><br>${P[i][4]}</div>`).join('')+traits.map(t=>`<div>${t}</div>`).join('')+G.map(g=>`<div><b>${g[0]}</b><br>${g[1]}<br>${g[2]}</div>`).join('')+TF.map(q=>`<div><b>إعدادي</b><br>${q[0]}</div>`).join('')+MC.map(q=>`<div><b>ثانوي</b><br>${q[0]}<br>${mix(q[1],1).join(' / ')}</div>`).join('');
-reset();draw();
+reset();draw();$('#intro').showModal();
 </script>
 </body>
 </html>
