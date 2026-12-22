@@ -71,6 +71,9 @@ button.extra{border-style:dashed;margin-inline-start:14px}
 .pane button.next{background:var(--sea);color:#fff;font-size:18px;padding:8px 22px}
 #print{display:none}
 h1{cursor:pointer}
+.glow-ok{position:fixed;inset:0;z-index:50;pointer-events:none;background:radial-gradient(circle,#2dff7a55,#12c85599);box-shadow:inset 0 0 80px 30px #19e86a;animation:okglow .9s ease-out forwards}
+.glow-no{position:fixed;inset:0;z-index:50;pointer-events:none;background:radial-gradient(circle,#ff2d4d55,#c8102e99);box-shadow:inset 0 0 80px 30px #ff1f3d;animation:okglow .9s ease-out forwards}
+@keyframes okglow{from{opacity:0}20%{opacity:1}to{opacity:0}}
 .pane button.gift.wiggle{animation:wiggle 1.8s ease-in-out infinite}
 @keyframes wiggle{0%,40%,100%{transform:none}8%,24%{transform:rotate(-4deg)}16%,32%{transform:rotate(4deg)}}
 .pane button.nudge{background:var(--amber);color:#1a1420;animation:nudge 1.6s ease-in-out .9s infinite}
@@ -123,6 +126,20 @@ let box,just,why,opened,shown,hard=false,tab=0,done,half,lit,kk,sel,force,ac,fre
 const PAL=[['#ffc2cf','#d4204a','#5a0b20'],['#c4d6ff','#3a6ae0','#0e2468'],['#e3c4ff','#8a3fd1','#3b1366'],['#b8f3ff','#19b5c9','#06596a'],['#ffd0e6','#ff5fa8','#8a1a52'],['#ffd2b3','#f2682a','#7a2a08'],['#f2f4fb','#9aa6c8','#3e4868']];
 function reset(){tried=-1;pal=[0,1,2,3,4,5,6].sort(()=>Math.random()-.5);done=0;half=false;lit=false;force=false;kk=new Set;sel=new Set;box=-1;just=-1;why=false;opened=new Set;shown=new Set}
 function ding(f){try{ac=ac||new AudioContext;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(ac.destination);o.start();o.stop(t+.7)}catch(e){}}
+function audio(){ac=ac||new AudioContext;if(ac.state==='suspended'&&ac.resume)ac.resume().catch(()=>{});return ac}
+function tone(f,at=0,d=.5,v=.12,type='sine',to){try{const c=audio(),t=c.currentTime+at,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d)}catch(e){}}
+function noise(at=0,d=.2,v=.2,type='bandpass',f=2000,to,q=1){try{const c=audio(),t=c.currentTime+at,n=c.createBufferSource(),b=c.createBuffer(1,Math.ceil(c.sampleRate*d),c.sampleRate),a=b.getChannelData(0),x=c.createBiquadFilter(),g=c.createGain();for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;n.buffer=b;x.type=type;x.Q.value=q;x.frequency.setValueAtTime(f,t);if(to)x.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.03,d/4));g.gain.exponentialRampToValueAtTime(.001,t+d);n.connect(x).connect(g).connect(c.destination);n.start(t)}catch(e){}}
+function tada(){[0,.18].forEach((at,k)=>[523,659,784].forEach(f=>tone(f,at,k?1.4:.14,.07,'triangle')));tone(1047,.18,1.4,.08,'triangle');[2093,2637,3136,3520,4186,3136,4186,5274].forEach((f,i)=>tone(f,.35+i*.09,.5,.04))}
+const BOX=[
+()=>[2489,3136,3729,4699].forEach((f,i)=>tone(f,i*.08,.8,.06)),
+()=>{noise(0,.18,.35,'highpass',3000);noise(.18,.9,.3,'lowpass',300,1400);[.45,.6,.82,.95].forEach(at=>noise(at,.03,.25,'highpass',2000))},
+()=>{noise(0,.05,.5,'bandpass',2500,0,4);tone(1800,0,.08,.1,'square');noise(.22,.09,.6,'bandpass',900,0,3);tone(320,.22,.18,.15,'square',160);tone(2200,.24,.4,.05,'triangle')},
+()=>[0,.07,.13,.3,.36,.45].forEach((at,i)=>noise(at,.06,.45,'bandpass',1200+(i%3)*700,0,1.5)),
+()=>{noise(0,.3,.25,'highpass',1500,5000);noise(.28,.25,.2,'highpass',4000,1500);tone(150,.62,.18,.35,'sine',60);noise(.62,.06,.3,'lowpass',900)}];
+function right(){tone(784,0,.18,.14,'triangle');tone(1175,.14,.55,.14,'triangle');flash('glow-ok')}
+function flash(k){const g=document.createElement('div');g.className=k;document.body.append(g);setTimeout(()=>g.remove(),900)}
+function zap(){[0,.09,.15,.27,.33].forEach((at,i)=>{noise(at,.05,.4,'highpass',1800);tone(90+i*25,at,.07,.12,'sawtooth')});tone(110,0,.45,.08,'square',55)}
+function power(){noise(0,.08,.35,'highpass',2500);tone(60,0,.7,.14,'sawtooth',240);[523,659,784,1047].forEach((f,i)=>tone(f,.45+i*.11,.7,.11,'triangle'))}
 function win(n,on){if(on)n=7;
 const pts=[...pos,[150,138]],cols=['g','r','b'],isF=k=>fresh.includes(k),dl=k=>fresh.indexOf(k)*.9,starD=isF(6)?dl(6)+1.5:0,star='M150 30L162 68L202 82L162 96L150 134L138 96L98 82L138 68Z',arch='M6 494V150C6 70 75 14 150 6C225 14 294 70 294 150V494Z';
 const grad=(id,a,b,c)=>`<radialGradient id="${id}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
@@ -175,18 +192,19 @@ return `<h2 class="row">مين يقدر يرجّع النور؟</h2>${lampSVG(li
 return '<h2 class="row">كيهك</h2>'+(hard?MC:TF).map((q,i)=>`<p class="row"><b>${q[0]}</b></p>`+(kk.has(i)?`<p class="row">✔ ${hard?q[1][0]:q[1]?'صح':'غلط'}</p>`:btns(hard?mix(q[1].map((t,j)=>[i+':'+j,t]),i+1):[[i+':1','صح'],[i+':0','غلط']],'data-k'))).join('')}
 function draw(){document.body.dataset.t=tab;$('#nav').innerHTML=`<select id="case" aria-label="القضية">${tab===1?'<option value="1" selected hidden>اختاروا قضية</option>':''}${[[0,'القضية ١: النبوات'],[3,'القضية ٢: النعمة والبركات'],[2,'القضية ٣: كيهك والطقس']].map(([i,n])=>`<option value="${i}"${i===tab?' selected':''}>${n}</option>`).join('')}</select><button data-tab="1" class="extra${tab===1?' on':''}">💡 اللمبة</button>`+`<select id="lvl" aria-label="المرحلة"><option value="0"${hard?'':' selected'}>إعدادي</option><option value="1"${hard?' selected':''}>ثانوي</option></select>`;
 $('#win').innerHTML=win(done,done===7||force);fresh=[];$('#count').textContent=`النبوات المتوصلة: ${ar(done)} من ${ar(7)}`;$('#stage').innerHTML=view()+next();$('#msg').textContent=''}
-const miss=(b,t)=>{b.classList.add('no');$('#msg').textContent=t;ding(160)};
-document.addEventListener('click',e=>{const sk=e.target.closest('[data-sock]');if(sk&&tab===1&&!lit){const i=+sk.dataset.sock;if(i<7){tried=i;draw();$('#msg').textContent=ppl[i][1];ding(160)}else if(!hard){lit=true;tried=7;ding(880);draw()}else $('#msg').textContent='اختاروا صفات الفادي الأول وبعدين وصّلوا التيار.';return}
+const miss=(b,t,f=()=>ding(160))=>{b.classList.add('no');$('#msg').textContent=t;f()};
+document.addEventListener('click',e=>{const sk=e.target.closest('[data-sock]');if(sk&&tab===1&&!lit){const i=+sk.dataset.sock;if(i<7){tried=i;draw();$('#msg').textContent=ppl[i][1];zap()}else if(!hard){lit=true;tried=7;power();draw()}else $('#msg').textContent='اختاروا صفات الفادي الأول وبعدين وصّلوا التيار.';return}
 if(e.target.closest('[data-node],h1')){tab=0;draw();scrollTo(0,0);return}
 const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=P[seq[done]];
-if(d.gb){box=+d.gb;just=opened.has(box)?-1:box;if(just>=0)ding(520+box*90);opened.add(box)}else if(d.gr){shown.add(+d.gr);ding(880)}else if(b.id==='why')why=true;else if(d.tab){tab=+d.tab;scrollTo(0,0)}else if(d.lvl){hard=d.lvl==='1';reset()}else if(b.id==='reset')reset();else if(b.id==='shine'){fresh=[];for(let i=done;i<7;i++)fresh.push(i);done=7;half=false;setTimeout(()=>ding(1047),(fresh.length-1)*900+1600)}
-else if(d.op){if(d.op!==p[0])return miss(b,'مش النبوة دي.');fresh=[done];done++;ding(660+done*60);if(done===7)setTimeout(()=>ding(1047),1600)}
-else if(d.nt){if(d.nt!==p[3]){if(hard){half=false;draw();$('#msg').textContent='غلط، ارجعوا للسفر من تاني.';ding(160);return}return miss(b,'دوّروا تاني.')}fresh=[done];done++;half=false;ding(660+done*60);if(done===7)setTimeout(()=>ding(1047),1600)}
-else if(d.sw){if(+d.sw!==7){tried=+d.sw;draw();$('#msg').textContent=ppl[d.sw][1];ding(160);return}lit=true;tried=7;ding(880)}
+if(d.gb){box=+d.gb;just=opened.has(box)?-1:box;if(just>=0)BOX[box]();opened.add(box)}else if(d.gr){shown.add(+d.gr);ding(880)}else if(b.id==='why')why=true;else if(d.tab){tab=+d.tab;scrollTo(0,0)}else if(d.lvl){hard=d.lvl==='1';reset()}else if(b.id==='reset')reset();else if(b.id==='shine'){fresh=[];for(let i=done;i<7;i++)fresh.push(i);done=7;half=false;setTimeout(()=>tada(),(fresh.length-1)*900+1600)}
+else if(d.op){if(d.op!==p[0]){flash('glow-no');return miss(b,'مش النبوة دي.')}flash('glow-ok');fresh=[done];done++;ding(660+done*60);if(done===7)setTimeout(()=>tada(),1600)}
+else if(d.nt){if(d.nt!==p[3]){flash('glow-no');if(hard){half=false;draw();$('#msg').textContent='غلط، ارجعوا للسفر من تاني.';ding(160);return}return miss(b,'دوّروا تاني.')}flash('glow-ok');fresh=[done];done++;half=false;ding(660+done*60);if(done===7)setTimeout(()=>tada(),1600)}
+else if(d.sw){if(+d.sw!==7){tried=+d.sw;draw();$('#msg').textContent=ppl[d.sw][1];zap();return}lit=true;tried=7;power()}
 else if(d.tr){sel.has(d.tr)?sel.delete(d.tr):sel.add(d.tr)}
-else if(b.id==='wire'){if(sel.size!==good.length||!good.every(t=>sel.has(t)))return miss(b,'لسه ضلمة. فيه صفة ناقصة أو زيادة.');lit=true;tried=7;ding(880)}
-else if(d.k){const [i,j]=d.k.split(':').map(Number);if(hard?j!==0:j!==TF[i][1])return miss(b,'فكّروا تاني.');kk.add(i);ding(700)}
+else if(b.id==='wire'){if(sel.size!==good.length||!good.every(t=>sel.has(t)))return miss(b,'لسه ضلمة. فيه صفة ناقصة أو زيادة.',zap);lit=true;tried=7;power()}
+else if(d.k){const [i,j]=d.k.split(':').map(Number);if(hard?j!==0:j!==TF[i][1]){flash('glow-no');return miss(b,'فكّروا تاني.')}kk.add(i);right()}
 draw();just=-1});
+document.addEventListener('pointerdown',()=>{try{audio()}catch(e){}});
 document.addEventListener('change',e=>{if(e.target.id==='case'){tab=+e.target.value;draw();return}if(e.target.id==='lvl'){hard=e.target.value==='1';reset();draw()}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-node],h1')){tab=0;draw()}});
 $('#print').innerHTML=win(7,true)+seq.map(i=>`<div><b>قبل</b><br>${P[i][0]}<br>${P[i][1]} ${P[i][2]}</div><div><b>اتحقق</b><br>${P[i][3]}</div>`).join('')+seq.map(i=>`<div><b>ثانوي: ${P[i][3]}</b><br>${P[i][4]}</div>`).join('')+traits.map(t=>`<div>${t}</div>`).join('')+G.map(g=>`<div><b>${g[0]}</b><br>${g[1]}<br>${g[2]}</div>`).join('')+TF.map(q=>`<div><b>إعدادي</b><br>${q[0]}</div>`).join('')+MC.map(q=>`<div><b>ثانوي</b><br>${q[0]}<br>${mix(q[1],1).join(' / ')}</div>`).join('');
